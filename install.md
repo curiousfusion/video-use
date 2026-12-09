@@ -65,6 +65,13 @@ command -v yt-dlp >/dev/null || brew install yt-dlp     # optional
 # sudo pacman -S ffmpeg yt-dlp
 ```
 
+Optional add-ons, installed the first time a session needs them:
+
+```bash
+pip install -e '.[segment]'    # rembg + onnxruntime for helpers/segment_person.py (model ~176 MB, from GitHub releases)
+pip install -e '.[download]'   # yt-dlp, for pulling reference clips from URLs
+```
+
 If `brew` / `apt` / `pacman` requires a sudo prompt, tell the user the exact command and wait. Do not invent a password.
 
 ### 4. Register the skill with the current agent

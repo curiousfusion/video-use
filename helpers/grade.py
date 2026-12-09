@@ -58,6 +58,14 @@ PRESETS: dict[str, str] = {
         "curves=master='0/0 0.25/0.22 0.75/0.78 1/1'"
     ),
 
+    # OPT-IN moody look: pull highlights down, lift the blacks, saturation -15%,
+    # soft vignette. Good for dim, talking-head-at-night footage.
+    "moody": (
+        "curves=master='0/0.06 0.5/0.46 1/0.86',"
+        "eq=saturation=0.85,"
+        "vignette=angle=PI/5"
+    ),
+
     # Flat — no grade. Useful as a sentinel for "skip grading this source".
     "none": "",
 }

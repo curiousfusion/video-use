@@ -29,7 +29,7 @@ These are the things where deviation produces silent failures or broken output. 
 8. **Word-level verbatim ASR only.** Never SRT/phrase mode (loses sub-second gap data). Never normalized fillers (loses editorial signal).
 9. **Cache transcripts per source.** Never re-transcribe unless the source file itself changed.
 10. **Parallel sub-agents for multiple animations.** Never sequential. Spawn N at once via the `Agent` tool; total wall time ≈ slowest one.
-11. **Strategy confirmation before execution.** Never touch the cut until the user has approved the plain-English plan.
+11. **Storyboard + strategy confirmation before execution.** Never touch the cut until the user has approved a written storyboard (see The process, step 4) and the plain-English plan.
 12. **All session outputs in `<videos_dir>/edit/`.** Never write inside the `video-use/` project directory.
 
 Everything else in this document is a worked example. Deviate whenever the material calls for it.
@@ -85,7 +85,7 @@ For animations, create `<edit>/animations/slot_<id>/` with `Bash` and spawn a su
 1. **Inventory.** `ffprobe` every source. `transcribe_batch.py` on the directory. `pack_transcripts.py` to produce `takes_packed.md`. Sample one or two `timeline_view`s for a visual first impression.
 2. **Pre-scan for problems.** One pass over `takes_packed.md` to note verbal slips, obvious mis-speaks, or phrasings to avoid. Plain list, feed into the editor brief.
 3. **Converse.** Describe what you see in plain English. Ask questions *shaped by the material*. Collect: content type, target length/aspect, aesthetic/brand direction, pacing feel, must-preserve moments, must-cut moments, animation and grade preferences, subtitle needs. Do not use a fixed checklist — the right questions are different every time.
-4. **Propose strategy.** 4–8 sentences: shape, take choices, cut direction, animation plan, grade direction, subtitle style, length estimate. **Wait for confirmation.**
+4. **Storyboard + strategy.** Before rendering anything, write a storyboard so you and the user agree on what the video looks like first. One row per beat: `# | time (in–out) | what's said | what's on screen (shot, zoom, overlay, text, b-roll) | how it's made (helper / engine / filter)`. Save it as `<edit>/storyboard.md`, show it, and add 4–8 sentences of strategy: shape, take choices, cut direction, animation plan, grade direction, subtitle style, length estimate. **Wait for confirmation.** Re-show the changed rows whenever feedback changes the plan.
 5. **Execute.** Produce `edl.json` via the editor sub-agent brief. Drill into `timeline_view` at ambiguous moments. Build animations in parallel sub-agents. Apply grade per-segment. Compose via `render.py`.
 6. **Preview.** `render.py --preview`.
 7. **Self-eval (before showing the user).** Run `timeline_view` on the **rendered output** (not the sources) at every cut boundary (±1.5s window). Check each image for:
@@ -173,11 +173,24 @@ Mental model is ASC CDL. Per channel: `out = (in * slope + offset) ** power`, th
 
 - **`warm_cinematic`** — retro/technical, subtle teal/orange split, desaturated. Shipped in a real launch video. Safe for talking heads.
 - **`neutral_punch`** — minimal corrective: contrast bump + gentle S-curve. No hue shifts.
+- **`moody`** — highlights pulled down, blacks lifted, saturation −15%, soft vignette. Dim, evening talking heads.
 - **`none`** — straight copy. Default when the user hasn't asked.
 
 For anything else — portraiture, nature, product, music video, documentary — invent your own chain. `grade.py --filter '<raw ffmpeg>'` accepts any filter string.
 
 Hard rules: apply **per-segment during extraction** (not post-concat, which re-encodes twice). Never go aggressive without testing skin tones.
+
+## Effect recipes (worked examples)
+
+Prompt-sized effects that work well in short-form talking-head reels. Each is a starting point; put the chosen ones in the storyboard's "how it's made" column.
+
+- **Text behind your head.** `helpers/segment_person.py <src> -o <edit>/person.mov --start A --end B` cuts the speaker out (U2-Net human segmentation, alpha .mov). Stack: source → title (Remotion/HyperFrames/PIL, alpha) → `person.mov`. Big type, one or two words, placed so the head covers part of it.
+- **Word-timed captions.** Word timestamps from the transcript, rendered as plain captions. Prefer clean white text with an outline or shadow over a coloured box behind each word.
+- **Recursive zoom ("shot inside itself").** On a cue word, shrink the frame into a picture of itself, three levels deep, then push through it. Build it in Remotion/HyperFrames from the source clip, or with ffmpeg `scale`+`overlay` per level and a `zoompan` push. Keep zooms restrained — several punch-ins in a row reads as "too much".
+- **Wall of reels.** Shrink the speaker into the centre tile of a 3×3 grid, then pop the other 8 tiles in one per frame. Pull reference reels with `yt-dlp <url>` into `<edit>/downloads/` (only content the user owns or has the right to use).
+- **Vector graphics.** Draw icons, logos-as-shapes, arrows, and diagrams as SVG yourself and animate them in Remotion/HyperFrames, instead of hunting for stock art.
+- **Slider / before-after.** Same clip twice (one graded via `grade.py`), revealed by a moving wipe line in Remotion or ffmpeg `overlay` + animated `crop`.
+- **Show the real thing.** When the video talks about software, a real screen recording or screenshot beats a drawn mockup.
 
 ## Subtitles (when requested)
 
