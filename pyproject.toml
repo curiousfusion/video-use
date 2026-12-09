@@ -14,6 +14,8 @@ dependencies = [
 
 [project.optional-dependencies]
 animations = ["manim"]
+segment = ["rembg", "onnxruntime"]
+download = ["yt-dlp"]
 
 [build-system]
 requires = ["setuptools>=61.0"]
